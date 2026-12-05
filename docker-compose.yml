@@ -1,0 +1,15 @@
+# What the API needs on a development machine. Start: docker compose up -d. Stop: docker compose down.
+# The ports are open to this machine only, because neither service asks for a password.
+services:
+  mongo:
+    image: mongo:8.2.6
+    ports: ['127.0.0.1:27017:27017']
+    volumes: ['mongo:/data/db']
+
+  # Catches every message the API sends. Read them at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+
+volumes:
+  mongo:
