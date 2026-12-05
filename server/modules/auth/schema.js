@@ -133,3 +133,9 @@ export const loginBody = Joi.object({
 
 export const tokenBody = Joi.object({ token: token.required() });
 export const emailBody = Joi.object({ email: rules.email.required() });
+
+export const resetBody = Joi.object({
+  token: token.required(),
+  password: rules.password.required(),
+  confirmPassword: rules.confirmPassword.required(),
+});

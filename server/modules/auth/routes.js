@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { send } from '../../lib/envelope.js';
 import { ApiError } from '../../lib/errors.js';
 import { validate } from '../../lib/validate.js';
-import { emailBody, loginBody, registerBody, tokenBody } from './schema.js';
+import { emailBody, loginBody, registerBody, resetBody, tokenBody } from './schema.js';
 import * as service from './service.js';
 
 const router = Router();
@@ -39,6 +39,16 @@ router.post('/auth/verify-email', validate(tokenBody), async (req, res) => {
 router.post('/auth/resend-verification', validate(emailBody), (req, res) => {
   service.resendVerification(req.input.email);
   send(res, { sent: true });
+});
+
+router.post('/auth/forgot-password', validate(emailBody), (req, res) => {
+  service.requestPasswordReset(req.input.email);
+  send(res, { sent: true });
+});
+
+router.post('/auth/reset-password', validate(resetBody), async (req, res) => {
+  await service.resetPassword(req.input);
+  send(res, { reset: true });
 });
 
 router.post('/auth/login', validate(loginBody), async (req, res) => {

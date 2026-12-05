@@ -29,3 +29,16 @@ export function verificationMail({ name, url, hours }) {
     { label: 'Confirm address', url },
   );
 }
+
+/** Sent when somebody asks to reset the password of an existing account. */
+export function resetMail({ name, url, hours }) {
+  return message(
+    'Reset your password',
+    [
+      `Hello ${name},`,
+      `Choose a new password with the link below. It works once and expires in ${hours} hour.`,
+      'If you did not ask for this, ignore this message and your password stays the same.',
+    ],
+    { label: 'Choose a new password', url },
+  );
+}

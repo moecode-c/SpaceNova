@@ -246,3 +246,53 @@ describe('the session', () => {
     await api.post('/api/auth/logout').expect(200);
   });
 });
+
+describe('password reset', () => {
+  const forgot = (email) => api.post('/api/auth/forgot-password').send({ email });
+  const reset = (token, secret = 'second-password-2') =>
+    api.post('/api/auth/reset-password').send({ token, password: secret, confirmPassword: secret });
+
+  test('sets a new password once, and signs every session out', async () => {
+    const email = 'daniel.okafor@example.org';
+    const cookies = await signIn(email);
+    await forgot(email).expect(200);
+    const token = await mailedToken(email);
+
+    expect((await reset(token, 'short1').expect(422)).body.error.fields).toHaveProperty('password');
+    await reset(token).expect(200);
+    expect((await reset(token, 'third-password-3').expect(400)).body.error.code).toBe('bad_token');
+
+    await login(email).expect(401);
+    await login(email, 'second-password-2').expect(200);
+    await refresh(cookies).expect(401);
+  });
+
+  test('cancels the other reset links when one is used', async () => {
+    const email = 'marco.bellini@example.org';
+    await forgot(email).expect(200);
+    const first = await mailedToken(email);
+    await forgot(email).expect(200);
+    await reset(await mailedToken(email, 2)).expect(200);
+    await reset(first).expect(400);
+  });
+
+  test('answers the same for any address, and mails only the owner of an account', async () => {
+    const known = await forgot(LAYLA).expect(200);
+    const unknown = await forgot('nobody@example.org').expect(200);
+    expect(known.body.data).toEqual(unknown.body.data);
+    await mailedToken(LAYLA);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  test('link lasts one hour and cannot confirm an address', async () => {
+    const email = 'chen.wei@example.org';
+    await forgot(email).expect(200);
+    const token = await mailedToken(email);
+    await verify(token).expect(400);
+
+    const { expiresAt } = await EmailToken.findOne({ userId: 'chen-wei', purpose: 'reset' });
+    expect((expiresAt - Date.now()) / 3_600_000).toBeCloseTo(1, 1);
+    await EmailToken.updateOne({ userId: 'chen-wei' }, { expiresAt: new Date(Date.now() - 1000) });
+    await reset(token).expect(400);
+  });
+});

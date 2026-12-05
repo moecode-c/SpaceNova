@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { ROLES } from '../../../src/mock/people.js';
 import { config } from '../../lib/config.js';
 import { ApiError } from '../../lib/errors.js';
-import { verificationMail } from '../../lib/mail-templates.js';
+import { resetMail, verificationMail } from '../../lib/mail-templates.js';
 import { sendMail } from '../../lib/mail.js';
 import { EmailToken, Session, User } from './schema.js';
 
@@ -16,6 +16,7 @@ const BCRYPT_COST = 12;
 /** What each mailed link opens and how long it works. */
 const LINKS = {
   verify: { path: '/verify-email', hours: 24, template: verificationMail },
+  reset: { path: '/reset-password', hours: 1, template: resetMail },
 };
 
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
@@ -154,6 +155,24 @@ export async function verifyEmail(token) {
 /** Mail a new confirmation link if the address belongs to an unverified account. The caller is not told. */
 export function resendVerification(email) {
   inBackground(mailLinkIfFound({ email, emailVerified: false }, 'verify'));
+}
+
+/** Mail a reset link if the address belongs to an account. The caller is not told. */
+export function requestPasswordReset(email) {
+  inBackground(mailLinkIfFound({ email }, 'reset'));
+}
+
+/** Set a new password with a mailed link, and sign every session out. */
+export async function resetPassword({ token, password }) {
+  const { user } = await spendLink(token, 'reset');
+  await setPassword(user.id, password);
+}
+
+/** Store a new password, end the other sessions and cancel the open reset links. */
+export async function setPassword(userId, password, keepSessionId) {
+  await User.updateOne({ _id: userId }, { passwordHash: await hashPassword(password) });
+  await endSessions(userId, keepSessionId);
+  await cancelResetLinks(userId);
 }
 
 /* ---------------------------------------------------------------- sessions --- */
