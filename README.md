@@ -3,10 +3,10 @@
 Satellite tracking, observation planning, launch records, private research
 workspaces and launch vehicle design, in one React application.
 
-This repository is the **front end**. There is no back end yet. Every screen
-reads its data through `src/api/*`, which currently serves in-memory fixtures;
-swapping a module there for `fetch` calls against an Express API is the whole of
-the Phase 2 integration, and no screen changes.
+The front end is complete. The back end in `server/` grows one area at a time:
+accounts, profile, the administration of accounts and settings, and the audit log
+are there. Every screen reads its data through `src/api/*`, which serves in-memory
+fixtures until a module is switched to the server. No screen changes when it is.
 
 The orbital figures are **not** fixtures. Positions, ground tracks, footprints,
 look angles, pass windows, visibility decisions, magnitude estimates and decay
@@ -27,11 +27,27 @@ npm run preview  # serve the production build
 No environment variables, no services, no database. It runs offline: the world
 geometry is bundled rather than fetched from a tile server.
 
+### With the server
+
+```bash
+cp .env.example .env     # then fill in JWT_SECRET, and set VITE_API_AUTH=http
+                         # and VITE_API_ADMIN=http
+docker compose up -d     # MongoDB, and Mailpit at http://localhost:8025
+npm run seed             # demo data; replaces everything in the database
+npm run server           # http://localhost:4000
+npm run dev              # in a second terminal
+```
+
+`npm test` and `npm run lint` check the code; GitHub Actions runs both on every
+pull request. [server/README.md](server/README.md) explains how to add a module.
+
 ### Signing in
 
-There is no authentication server, so the sign-in screen accepts any password of
-eight characters for a seeded address, and carries four buttons that enter
-directly as each role:
+On the fixtures there is no authentication, so the sign-in screen accepts any
+password of eight characters for a seeded address. With `VITE_API_AUTH=http` the
+accounts are real: an address has to be confirmed, and every seeded account has the
+password in `SEED_PASSWORD`. Four buttons enter directly as each role. With real
+accounts they exist only while `npm run dev` is running.
 
 | Role | Screens | What it adds |
 | --- | :-: | --- |
@@ -45,7 +61,7 @@ There is no request flow: nobody can ask to be upgraded. An administrator runs
 the platform and does not get another role's private work, which is why the
 researcher and engineer sections do not appear for them.
 
-The account menu in the top right switches role at any time.
+The account menu in the top right switches role wherever those buttons exist.
 
 ---
 
@@ -67,19 +83,23 @@ src/
     vehicle-geometry.js  Layout, centre of gravity, centre of pressure
     defaults.js    Every threshold, as data rather than as constants
 
-  api/           The seam. One module per back-end area.
+  api/           The seam. One module per back-end area, and its http version in http/
   mock/          Seeded fixtures. Deterministic, so reloads look the same.
   components/    ui/ primitives, data/ domain display, map/ canvas and SVG, layout/
   context/       Auth and viewer settings
   hooks/         Data fetching and the browser propagation loop
   lib/           Formatting, seeded random, CSV and JSON parsing and download
   pages/         public/ auth/ app/ research/ engineering/ admin/
+
+server/
+  lib/           Config, database, sign-in check, settings, audit, mail, seeding
+  modules/       One folder per area: routes, service, schema, tests
 ```
 
 ### Replacing the fixtures with a back end
 
-`src/api/index.js` lists the route each namespace maps to. Every call returns the
-same envelope:
+`src/api/index.js` lists the route each namespace maps to, and the variable that
+switches it. Every call returns the same envelope:
 
 ```js
 { data, meta: { source, sourceLabel, kind, retrievedAt, cached, degraded, thresholds } }
