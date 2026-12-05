@@ -82,7 +82,7 @@ export const DEGRADED_MODE_RULES = [
  * The keys match the ones api/admin.js writes when an administrator acts, so a
  * seeded entry and a live one are the same shape.
  */
-const AUDIT_ACTIONS = [
+export const AUDIT_ACTIONS = [
   ['user.role', 'Changed an account role', 'info'],
   ['user.suspend', 'Suspended an account', 'bad'],
   ['user.reinstate', 'Reinstated an account', 'good'],
