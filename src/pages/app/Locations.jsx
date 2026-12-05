@@ -263,8 +263,8 @@ export default function Locations() {
       )}
 
       <InlineNote>
-        Observer locations are personal data. They are never included in a share link, never placed
-        in a URL, and are deleted with the account.
+        Observer locations are personal data. They are never placed in a URL and are deleted with
+        the account.
       </InlineNote>
 
       {/* ------------------------------------------------------------- form */}

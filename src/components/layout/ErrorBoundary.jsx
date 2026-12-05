@@ -21,7 +21,6 @@ export class ErrorBoundary extends Component {
   componentDidCatch(error, info) {
     // In Phase 2 this reports to the server. For now it stays in the console so
     // the stack is still reachable while developing.
-    // eslint-disable-next-line no-console
     console.error('Screen failed to render', error, info);
   }
 

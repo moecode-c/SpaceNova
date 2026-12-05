@@ -13,7 +13,7 @@ import { Drawer, Modal } from '../../components/ui/overlay.jsx';
 import { ChartCard, SERIES, TimeSeries } from '../../components/data/charts.jsx';
 import { DegradedBanner, SourceTag } from '../../components/data/source.jsx';
 import {
-  EclipseBadge, FreshnessBadge, MagnitudeBadge, QualityBadge, VisibilityBadge,
+  EclipseBadge, MagnitudeBadge, OrbitBadge, QualityBadge, VisibilityBadge,
 } from '../../components/data/badges.jsx';
 import { useApi, useAction, useDebounced } from '../../hooks/useApi.js';
 import { catalog, passes as passesApi, plans as plansApi } from '../../api/index.js';
@@ -119,7 +119,7 @@ export default function Planner() {
     },
   );
 
-  const rows = prediction.data?.passes ?? [];
+  const rows = useMemo(() => prediction.data?.passes ?? [], [prediction.data]);
   const counts = prediction.data?.counts;
 
   // Group by local night so a seven-day plan reads as a set of sessions.

@@ -156,7 +156,7 @@ export async function digestOf(text) {
  * @throws {Error} With a message fit to show the user.
  */
 export function parseTable(text, filename = '') {
-  const trimmed = text.replace(/^﻿/, '').trim();
+  const trimmed = text.replace(/^\uFEFF/, '').trim();
   if (trimmed === '') throw new Error('The file is empty.');
 
   const looksJson = /\.json$/i.test(filename) || trimmed[0] === '[' || trimmed[0] === '{';
@@ -258,7 +258,7 @@ function parseJson(text) {
   try {
     parsed = JSON.parse(text);
   } catch (error) {
-    throw new Error(`The file is not valid JSON: ${error.message}`);
+    throw new Error(`The file is not valid JSON: ${error.message}`, { cause: error });
   }
 
   let records = parsed;
@@ -309,7 +309,7 @@ function parseJson(text) {
         'Those values were recorded as empty.',
     );
   }
-  if (flattened.some((row) => fields.some((f) => typeof records[0][f] === 'object'))) {
+  if (records.some((r) => Object.values(r).some((v) => v !== null && typeof v === 'object'))) {
     warnings.push('Nested objects and arrays were recorded as JSON text.');
   }
 

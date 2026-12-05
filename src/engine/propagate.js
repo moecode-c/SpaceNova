@@ -18,7 +18,7 @@ const satrecCache = new Map();
 export function satrecFor(line1, line2) {
   const key = `${line1}|${line2}`;
   if (satrecCache.has(key)) return satrecCache.get(key);
-  let rec = null;
+  let rec;
   try {
     const parsed = satellite.twoline2satrec(line1, line2);
     rec = parsed && !parsed.error ? parsed : null;

@@ -12,7 +12,7 @@ import { SourceTag } from '../../components/data/source.jsx';
 import { EclipseBadge, OrbitBadge } from '../../components/data/badges.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { useTracking } from '../../hooks/useTracking.js';
-import { tracking, launches as launchesApi, spaceWeather as weatherApi } from '../../api/index.js';
+import { live, tracking, launches as launchesApi, spaceWeather as weatherApi } from '../../api/index.js';
 import { ROLES } from '../../mock/people.js';
 import { km, kms, num, duration, dateShort, timeShort, percent } from '../../lib/format.js';
 
@@ -152,7 +152,7 @@ export default function Landing() {
 
             <p className="max-w-xl text-[1rem] leading-[1.7] text-ink-dim">
               Know how much to trust it. SpaceNova brings satellite tracking, observation planning,
-              mission and launch records, astronomy events, space weather and private research
+              launch records, space weather, launch vehicle design and private research
               workspaces into one platform. It propagates orbits itself with a documented, testable
               engine, and every figure on screen carries its source, its age and its uncertainty.
             </p>
@@ -286,7 +286,7 @@ export default function Landing() {
             <Panel>
               <PanelHeader
                 title="The quality score"
-                subtitle="Five normalised terms with published weights. When the cloud forecast is missing the term is dropped and the rest are renormalised, rather than scoring the window as if the sky were clear."
+                subtitle="Five normalised terms with published weights. When the cloud forecast is missing, the sky term uses darkness alone and the score says so."
                 icon={TrendingUp}
               />
               <PanelBody className="space-y-4">
@@ -302,8 +302,8 @@ export default function Landing() {
                   </div>
                 ))}
                 <p className="border-t border-line pt-3 text-2xs leading-relaxed text-ink-faint">
-                  Default weights, tuned against recorded observations. An administrator can change
-                  them, and every window records the thresholds that produced it.
+                  Default weights are initial estimates, not yet tuned. An administrator can change
+                  them.
                 </p>
               </PanelBody>
             </Panel>
@@ -486,7 +486,7 @@ export default function Landing() {
             </Link>
           </div>
           <p className="text-2xs uppercase tracking-micro text-ink-faint">
-            {duration(60)} to set up &middot; no back end connected in this build
+            {duration(60)} to set up{!live.auth && <> &middot; no back end connected in this build</>}
           </p>
         </div>
       </section>

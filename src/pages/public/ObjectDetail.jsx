@@ -22,7 +22,7 @@ import { catalog, passes as passesApi, tracking } from '../../api/index.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import {
-  compass, dateShort, dateTime, deg, duration, hz, km, kms, latLon, mag, num, percent, timeShort,
+  compass, dateShort, dateTime, deg, duration, hz, km, latLon, mag, num, percent, timeShort,
 } from '../../lib/format.js';
 
 export default function ObjectDetail() {

@@ -3,7 +3,7 @@
  *
  * Per SRS section 2.5 these are DATA, not code: an administrator edits them
  * from the Thresholds screen and nothing is rebuilt. The values below are the
- * initial estimates the team tunes against the validation in Appendix A.11, and
+ * initial estimates the team tunes against the validation in Appendix A.13, and
  * every screen that applies one says which value it used.
  */
 
@@ -39,13 +39,11 @@ export const DEFAULTS = {
     sky: 0.14,
     freshness: 0.1,
   },
-  cloudCoverThreshold: 0.6,
 
   // A.9 scheduling
   turnaroundMinutes: 2,
 
   // Retention, section 6.6 and 6.9
-  telemetryRetentionDays: 30,
   cacheTtlMinutes: { elementSets: 360, spaceWeather: 15, launches: 60, events: 1440 },
   degradedModeLimitHours: 48,
 };

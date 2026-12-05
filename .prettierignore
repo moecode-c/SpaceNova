@@ -1,0 +1,18 @@
+*.md
+
+# The Phase 1 front end is older than this rule. To bring a folder under it, run
+# npx prettier --write src/engine (for example) and take its line out, in a commit of its own.
+tailwind.config.js
+src/*.jsx
+src/*.css
+src/api/*.js
+!src/api/index.js
+!src/api/request.js
+!src/api/*.test.js
+src/components/
+src/context/
+src/engine/
+src/hooks/
+src/lib/
+src/mock/
+src/pages/

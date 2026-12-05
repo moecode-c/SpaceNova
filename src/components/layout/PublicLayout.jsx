@@ -4,6 +4,7 @@ import { ArrowRight, LayoutDashboard, Menu, X } from 'lucide-react';
 import { cn } from '../../lib/cn.js';
 import { Brand, BrandMark } from './Brand.jsx';
 import { PUBLIC_NAV } from './nav-config.js';
+import { live } from '../../api/index.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button, IconButton } from '../ui/primitives.jsx';
 
@@ -196,7 +197,7 @@ function Footer() {
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-5 lg:px-8">
           <p className="flex items-center gap-2 text-2xs uppercase tracking-micro text-ink-faint">
             <BrandMark size={13} className="text-ink-faint" />
-            SpaceNova &middot; front end build, no back end connected
+            SpaceNova{!live.auth && <> &middot; front end build, no back end connected</>}
           </p>
           <p className="text-2xs uppercase tracking-micro text-ink-faint">
             All timestamps are UTC unless stated otherwise.

@@ -10,13 +10,16 @@ import { NAV_GROUPS } from './nav-config.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { useApi, useClock, useLocalState } from '../../hooks/useApi.js';
-import { admin, events as eventsApi } from '../../api/index.js';
+import { admin, demoSignIn, events as eventsApi, live } from '../../api/index.js';
 import { Badge, Button, IconButton, Avatar, StatusDot } from '../ui/primitives.jsx';
 import { Dropdown, MenuItem, MenuLabel, MenuSeparator, Tooltip } from '../ui/overlay.jsx';
 import { useToast, LoadingState } from '../ui/feedback.jsx';
 import { ErrorBoundary } from './ErrorBoundary.jsx';
 import { clockUTC, deg, timeShort } from '../../lib/format.js';
 import { ROLES } from '../../mock/people.js';
+
+/** The modules that read the server, out of all of them. */
+const LIVE = Object.keys(live).filter((name) => live[name]);
 
 /** Routes that take over the whole frame rather than sitting in the page column. */
 const WORKSPACE_PATHS = [/^\/app\/engineering\/vehicles/];
@@ -173,6 +176,8 @@ function FixtureFooter({ collapsed }) {
     }
   };
 
+  if (LIVE.length === Object.keys(live).length) return null;
+
   if (collapsed) {
     return (
       <div className="hidden shrink-0 border-t border-line-strong p-2 lg:block">
@@ -187,10 +192,13 @@ function FixtureFooter({ collapsed }) {
     <div className="shrink-0 space-y-2 border-t border-line-strong p-3">
       <div className="flex items-center gap-2">
         <StatusDot tone="warn" />
-        <p className="text-2xs font-bold uppercase tracking-micro text-ink-dim">Phase 1, fixture data</p>
+        <p className="text-2xs font-bold uppercase tracking-micro text-ink-dim">
+          {LIVE.length ? 'Partly fixture data' : 'Phase 1, fixture data'}
+        </p>
       </div>
       <p className="text-2xs leading-relaxed text-ink-faint">
-        No back end is connected. Orbital figures are computed locally from synthetic element sets.
+        {LIVE.length ? `From the server: ${LIVE.join(', ')}.` : 'No back end is connected.'} Orbital
+        figures are computed locally from synthetic element sets.
       </p>
       <Button size="xs" variant="ghost" icon={RefreshCw} loading={resetting} onClick={reset} className="w-full">
         Rebuild fixtures
@@ -204,6 +212,7 @@ function TopBar({ onToggleSidebar, onOpenMobile, collapsed }) {
   const { user, role, roleLabel, logout, loginAs } = useAuth();
   const { activeLocation, locations, setActiveLocationId, preferences, setPreference } = useSettings();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const sky = useApi(() => eventsApi.skyNow(activeLocation?.id), [activeLocation?.id], {
     enabled: !!activeLocation,
@@ -347,30 +356,35 @@ function TopBar({ onToggleSidebar, onOpenMobile, collapsed }) {
             Profile and account
           </MenuItem>
           <MenuSeparator />
-          {/* Phase 1 affordance: the five user classes exist but there is no
-              back end to sign in against, so each one can be inspected here. */}
-          <MenuLabel>Review as another role</MenuLabel>
-          {['user', 'researcher', 'engineer', 'admin'].map((key) => (
-            <MenuItem
-              key={key}
-              icon={role === key ? Check : undefined}
-              active={role === key}
-              onClick={async () => {
-                await loginAs(key);
-                navigate('/app');
-              }}
-            >
-              {ROLES[key].label}
-            </MenuItem>
-          ))}
-          <MenuSeparator />
+          {/* For reviewing the build: each user class can be inspected here. */}
+          {demoSignIn && (
+            <>
+              <MenuLabel>Review as another role</MenuLabel>
+              {['user', 'researcher', 'engineer', 'admin'].map((key) => (
+                <MenuItem
+                  key={key}
+                  icon={role === key ? Check : undefined}
+                  active={role === key}
+                  onClick={() =>
+                    loginAs(key)
+                      .then(() => navigate('/app'))
+                      .catch((error) => toast.error('The role was not changed', error.message))
+                  }
+                >
+                  {ROLES[key].label}
+                </MenuItem>
+              ))}
+              <MenuSeparator />
+            </>
+          )}
           <MenuItem
             icon={LogOut}
             danger
-            onClick={async () => {
-              await logout();
-              navigate('/');
-            }}
+            onClick={() =>
+              logout()
+                .then(() => navigate('/'))
+                .catch((error) => toast.error('You are still signed in', error.message))
+            }
           >
             Sign out
           </MenuItem>

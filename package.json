@@ -3,17 +3,33 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "SpaceNova - scalable space-data and observation planning platform (front end)",
+  "description": "SpaceNova - scalable space-data and observation planning platform",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "server": "node --watch --env-file-if-exists=.env server/index.js",
+    "seed": "node --env-file-if-exists=.env server/seed.js",
+    "test": "vitest run",
+    "lint": "eslint . && prettier --check ."
   },
   "dependencies": {
+    "bcrypt": "6.0.0",
+    "cookie-parser": "1.4.7",
+    "cors": "2.8.6",
     "d3-geo": "3.1.1",
     "date-fns": "3.6.0",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
+    "helmet": "8.3.0",
+    "joi": "18.3.2",
+    "jsonwebtoken": "9.0.3",
     "lucide-react": "0.445.0",
+    "mongoose": "9.13.1",
+    "nodemailer": "10.6.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-router-dom": "6.26.2",
@@ -23,10 +39,23 @@
     "world-atlas": "2.0.2"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@vitejs/plugin-react": "4.3.1",
     "autoprefixer": "10.4.20",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "mongodb-memory-server-core": "11.4.0",
     "postcss": "8.4.47",
+    "prettier": "3.10.1",
+    "supertest": "7.3.2",
     "tailwindcss": "3.4.13",
-    "vite": "5.4.8"
+    "vite": "5.4.21",
+    "vitest": "3.2.7"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.2.6"
+    }
   }
 }

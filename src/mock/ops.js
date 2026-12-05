@@ -3,7 +3,7 @@
  * Phase 1 fixtures for SRS modules 13 and 15.
  */
 
-import { rng, slug, clamp } from '../lib/random.js';
+import { rng, slug } from '../lib/random.js';
 
 const SOURCE_SEED = [
   ['Celestrak GP', 'element-sets', 'https://celestrak.org/NORAD/elements/gp.php', 'Open, attribution requested', 360, 1000, 'nominal'],
@@ -82,7 +82,7 @@ export const DEGRADED_MODE_RULES = [
  * The keys match the ones api/admin.js writes when an administrator acts, so a
  * seeded entry and a live one are the same shape.
  */
-const AUDIT_ACTIONS = [
+export const AUDIT_ACTIONS = [
   ['user.role', 'Changed an account role', 'info'],
   ['user.suspend', 'Suspended an account', 'bad'],
   ['user.reinstate', 'Reinstated an account', 'good'],

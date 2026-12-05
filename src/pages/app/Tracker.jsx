@@ -53,7 +53,7 @@ export default function Tracker() {
     if (selectedIds === null && defaults.data) setSelectedIds(defaults.data);
   }, [defaults.data, selectedIds, setSelectedIds]);
 
-  const ids = selectedIds ?? [];
+  const ids = useMemo(() => selectedIds ?? [], [selectedIds]);
   const elementSets = useApi(() => tracking.elementSets(ids), [ids.join(',')], {
     enabled: ids.length > 0,
   });

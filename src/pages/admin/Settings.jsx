@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Gauge, RotateCcw, Save, SlidersHorizontal } from 'lucide-react';
-import { Grid, KeyValue, PageHeader, Panel, PanelBody, PanelFooter, PanelHeader, Section, StatTile } from '../../components/ui/panel.jsx';
+import { Grid, PageHeader, Panel, PanelBody, PanelFooter, PanelHeader, Section, StatTile } from '../../components/ui/panel.jsx';
 import { Field, Input, Slider, Switch } from '../../components/ui/form.jsx';
 import { Button, Tag } from '../../components/ui/primitives.jsx';
-import { Banner, InlineNote, LoadingState, useToast } from '../../components/ui/feedback.jsx';
+import { Banner, ErrorState, InlineNote, LoadingState, useToast } from '../../components/ui/feedback.jsx';
 import { SourceTag } from '../../components/data/source.jsx';
 import { useApi, useAction } from '../../hooks/useApi.js';
 import { admin } from '../../api/index.js';
@@ -28,7 +28,7 @@ export default function AdminSettings() {
   });
 
   if (settings.loading && !draft) return <LoadingState label="Loading thresholds" />;
-  if (!draft) return null;
+  if (!draft) return <ErrorState error={settings.error} onRetry={settings.reload} />;
 
   const set = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
   const setNested = (key, sub, value) =>
@@ -36,7 +36,7 @@ export default function AdminSettings() {
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(settings.data);
   const changedFromDefault = Object.entries(DEFAULTS).filter(
-    ([key, value]) => typeof value !== 'object' && draft[key] !== value,
+    ([key, value]) => JSON.stringify(draft[key]) !== JSON.stringify(value),
   );
 
   return (
@@ -74,6 +74,16 @@ export default function AdminSettings() {
         <Banner tone="warn" title="Unsaved changes">
           These values are not in force until you save. Existing dataset snapshots keep the
           thresholds they were frozen with and are unaffected either way.
+        </Banner>
+      )}
+
+      {save.error && (
+        <Banner tone="bad" title={save.error.message}>
+          {Object.entries(save.fieldErrors ?? {}).map(([field, message]) => (
+            <p key={field}>
+              {field}: {message}
+            </p>
+          ))}
         </Banner>
       )}
 
@@ -211,15 +221,6 @@ export default function AdminSettings() {
               display={`${draft.turnaroundMinutes} min`}
             />
             <Slider
-              label="Telemetry retention"
-              min={1}
-              max={180}
-              step={1}
-              value={draft.telemetryRetentionDays}
-              onChange={(v) => set('telemetryRetentionDays', v)}
-              display={`${draft.telemetryRetentionDays} days`}
-            />
-            <Slider
               label="Degraded mode limit"
               min={1}
               max={168}
@@ -263,14 +264,18 @@ export default function AdminSettings() {
 
       <Panel>
         <PanelHeader title="Cache time to live, per source kind" />
-        <PanelBody>
-          <KeyValue
-            columns={2}
-            rows={Object.entries(draft.cacheTtlMinutes).map(([key, value]) => ({
-              label: key.replace(/([A-Z])/g, ' $1'),
-              value: `${value} min`,
-            }))}
-          />
+        <PanelBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {Object.entries(draft.cacheTtlMinutes).map(([key, value]) => (
+            <Field key={key} label={key.replace(/([A-Z])/g, ' $1')} htmlFor={`ttl-${key}`}>
+              <Input
+                id={`ttl-${key}`}
+                type="number"
+                value={value}
+                onChange={(e) => setNested('cacheTtlMinutes', key, Number(e.target.value))}
+                suffix="min"
+              />
+            </Field>
+          ))}
         </PanelBody>
         <PanelFooter>
           <Tag mono={false}>Every change here is written to the audit log</Tag>

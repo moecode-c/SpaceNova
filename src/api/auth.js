@@ -187,6 +187,10 @@ export const auth = {
     });
   },
 
+  resendVerification() {
+    return call(() => envelope({ sent: true }, { source: 'fixture' }));
+  },
+
   requestPasswordReset({ email }) {
     return call(() => {
       if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
