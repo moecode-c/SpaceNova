@@ -7,7 +7,7 @@ import { Field, FormError, Input, Select, Switch } from '../../components/ui/for
 import { Badge, Button, Tag } from '../../components/ui/primitives.jsx';
 import { ConfirmDialog } from '../../components/ui/overlay.jsx';
 import { Banner, InlineNote, useToast } from '../../components/ui/feedback.jsx';
-import { useApi, useAction } from '../../hooks/useApi.js';
+import { useAction } from '../../hooks/useApi.js';
 import { auth } from '../../api/index.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ROLES, ROLE_MATRIX } from '../../mock/people.js';

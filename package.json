@@ -14,7 +14,7 @@
     "server": "node --watch --env-file-if-exists=.env server/index.js",
     "seed": "node --env-file-if-exists=.env server/seed.js",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint . && prettier --check ."
   },
   "dependencies": {
     "bcrypt": "6.0.0",
@@ -39,10 +39,15 @@
     "world-atlas": "2.0.2"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@vitejs/plugin-react": "4.3.1",
     "autoprefixer": "10.4.20",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
     "mongodb-memory-server-core": "11.4.0",
     "postcss": "8.4.47",
+    "prettier": "3.10.1",
     "supertest": "7.3.2",
     "tailwindcss": "3.4.13",
     "vite": "5.4.21",

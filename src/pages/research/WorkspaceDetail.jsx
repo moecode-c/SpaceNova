@@ -4,17 +4,17 @@ import {
   ArrowRight, FileStack, FlaskConical, Lock, Mail, NotebookPen, Plus, Trash2,
   Users,
 } from 'lucide-react';
-import { Grid, PageHeader, Panel, PanelBody, PanelFooter, PanelHeader, Section, StatTile } from '../../components/ui/panel.jsx';
+import { Grid, PageHeader, Panel, PanelBody, PanelFooter, PanelHeader, StatTile } from '../../components/ui/panel.jsx';
 import { Breadcrumbs, Tabs } from '../../components/ui/nav.jsx';
 import { DataTable } from '../../components/ui/table.jsx';
 import { Field, FormError, Input, Select, Textarea } from '../../components/ui/form.jsx';
 import { Avatar, Badge, Button, IconButton, Tag } from '../../components/ui/primitives.jsx';
 import { ConfirmDialog, Modal } from '../../components/ui/overlay.jsx';
-import { EmptyState, ErrorState, InlineNote, LoadingState, useToast } from '../../components/ui/feedback.jsx';
+import { EmptyState, ErrorState, LoadingState, useToast } from '../../components/ui/feedback.jsx';
 import { SourceTag } from '../../components/data/source.jsx';
 import { useApi, useAction } from '../../hooks/useApi.js';
 import { workspaces as workspacesApi } from '../../api/index.js';
-import { age, dateTime, num } from '../../lib/format.js';
+import { age, num } from '../../lib/format.js';
 
 export default function WorkspaceDetail() {
   const { workspaceId } = useParams();

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITLEAKS: docker run --rm -v ${{ github.workspace }}:/repo zricethezav/gitleaks:v8.30.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The secret scan reads the whole history.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # The tests start a real MongoDB. It is downloaded once and then kept.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-${{ runner.os }}-8.2.6
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Scan the history for secrets
+        run: $GITLEAKS git /repo --redact
+      - name: Scan the browser bundle for secrets
+        run: $GITLEAKS dir /repo/dist --redact

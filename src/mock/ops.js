@@ -3,7 +3,7 @@
  * Phase 1 fixtures for SRS modules 13 and 15.
  */
 
-import { rng, slug, clamp } from '../lib/random.js';
+import { rng, slug } from '../lib/random.js';
 
 const SOURCE_SEED = [
   ['Celestrak GP', 'element-sets', 'https://celestrak.org/NORAD/elements/gp.php', 'Open, attribution requested', 360, 1000, 'nominal'],

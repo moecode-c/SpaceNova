@@ -235,7 +235,7 @@ export function moonPhase(date) {
   const fraction = cycles - Math.floor(cycles);
   const illumination = (1 - Math.cos(2 * Math.PI * fraction)) / 2;
 
-  let name = 'New moon';
+  let name;
   if (fraction < 0.02 || fraction > 0.98) name = 'New moon';
   else if (fraction < 0.23) name = 'Waxing crescent';
   else if (fraction < 0.27) name = 'First quarter';
