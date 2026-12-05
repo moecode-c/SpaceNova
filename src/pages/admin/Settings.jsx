@@ -211,15 +211,6 @@ export default function AdminSettings() {
               display={`${draft.turnaroundMinutes} min`}
             />
             <Slider
-              label="Telemetry retention"
-              min={1}
-              max={180}
-              step={1}
-              value={draft.telemetryRetentionDays}
-              onChange={(v) => set('telemetryRetentionDays', v)}
-              display={`${draft.telemetryRetentionDays} days`}
-            />
-            <Slider
               label="Degraded mode limit"
               min={1}
               max={168}

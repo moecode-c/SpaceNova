@@ -207,8 +207,7 @@ export default function AdminUsers() {
             the role is restored.
           </InlineNote>
           <InlineNote>
-            Suspension blocks sign-in without deleting anything. Share links the account created
-            keep working until they are revoked from the moderation screen.
+            Suspension blocks sign-in without deleting anything.
           </InlineNote>
         </PanelBody>
         <PanelFooter>

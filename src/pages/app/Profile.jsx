@@ -211,14 +211,13 @@ export default function Profile() {
               columns={2}
               rows={[
                 { label: 'Stored about you', value: 'Name, email, institution, timezone, settings', mono: false },
-                { label: 'Observer locations', value: 'Personal data, never shared by link', mono: false },
-                { label: 'Telemetry retention', value: '30 days for raw samples', mono: false },
+                { label: 'Observer locations', value: 'Personal data, never placed in a URL', mono: false },
                 { label: 'Account deletion', value: 'Removes everything, including locations and logs', mono: false },
               ]}
             />
             <Banner tone="warn" title="Deleting your account cannot be undone" compact>
               Your observer locations, plans, observation log and any workspaces you own are
-              removed. Shared links you created stop working immediately.
+              removed.
             </Banner>
           </PanelBody>
           <PanelFooter>
@@ -235,7 +234,7 @@ export default function Profile() {
         onConfirm={() => removeAccount.run()}
         loading={removeAccount.pending}
         title="Delete your account?"
-        body="Everything is removed: observer locations, plans, the observation log, and any workspaces you own. Share links you created stop working. This cannot be undone."
+        body="Everything is removed: observer locations, plans, the observation log, and any workspaces you own. This cannot be undone."
         confirmLabel="Delete everything"
       />
     </div>
