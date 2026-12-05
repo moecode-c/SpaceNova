@@ -1,10 +1,12 @@
+import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { sendMail } from '../../lib/mail.js';
-import { api, mailedToken } from '../../test/helpers.js';
-import { EmailToken, User } from './schema.js';
+import { api, cookiesOf, mailedToken, signIn } from '../../test/helpers.js';
+import { EmailToken, Session, User } from './schema.js';
 
 const LAYLA = 'layla.haddad@example.org';
 const UNVERIFIED = 'mei.tanaka@example.org';
+const SUSPENDED = 'ingrid.moen@example.org';
 const password = process.env.SEED_PASSWORD;
 
 const newAccount = (email) => ({
@@ -19,6 +21,13 @@ const register = (body) => api.post('/api/auth/register').send(body);
 const login = (email, secret = password) =>
   api.post('/api/auth/login').send({ email, password: secret });
 const verify = (token) => api.post('/api/auth/verify-email').send({ token });
+const me = (cookies) => api.get('/api/auth/me').set('Cookie', cookies);
+const refresh = (cookies) => api.post('/api/auth/refresh').set('Cookie', cookies);
+
+/** One cookie out of the text cookiesOf returns. */
+const only = (cookies, name) => cookies.split('; ').find((cookie) => cookie.startsWith(`${name}=`));
+const sessionIdOf = (cookies) =>
+  only(cookies, 'sn_refresh').slice('sn_refresh='.length).split('.')[0];
 
 beforeEach(() => sendMail.mockClear());
 
@@ -128,5 +137,112 @@ describe('the confirmation link', () => {
 
     await mailedToken(UNVERIFIED);
     expect(sendMail).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('sign-in', () => {
+  test('sets httpOnly, Secure, SameSite=Lax cookies that end with the browser session', async () => {
+    const response = await login(LAYLA).expect(200);
+    expect(response.body.data).toMatchObject({ id: 'layla-haddad', roleLabel: 'Observer' });
+    const cookies = response.get('Set-Cookie');
+    expect(cookies).toHaveLength(2);
+    for (const cookie of cookies) {
+      expect(cookie).toMatch(/HttpOnly; Secure; SameSite=Lax$/);
+      expect(cookie).not.toMatch(/Expires|Max-Age/);
+    }
+  });
+
+  test('answers an unknown address and a wrong password in the same way', async () => {
+    const unknown = await login('nobody@example.org').expect(401);
+    const wrong = await login(LAYLA, 'wrong-password-1').expect(401);
+    expect(unknown.body.error.code).toBe('invalid_credentials');
+    expect(wrong.body).toEqual(unknown.body);
+  });
+
+  test('refuses a suspended and an unverified account, each with its own code', async () => {
+    expect((await login(SUSPENDED).expect(403)).body.error.code).toBe('suspended');
+    expect((await login(UNVERIFIED).expect(403)).body.error.code).toBe('unverified');
+    // The state of an account is only told to somebody who knows its password.
+    expect((await login(SUSPENDED, 'wrong-password-1').expect(401)).body.error.code).toBe(
+      'invalid_credentials',
+    );
+  });
+});
+
+describe('the session', () => {
+  test('is answered by /auth/me, with null for a guest', async () => {
+    expect((await api.get('/api/auth/me').expect(200)).body.data).toBeNull();
+    const cookies = await signIn(LAYLA);
+    const { body } = await me(only(cookies, 'sn_access')).expect(200);
+    expect(body.data).toMatchObject({ id: 'layla-haddad', email: LAYLA, role: 'user' });
+  });
+
+  test('asks the client to refresh when only the refresh cookie is left', async () => {
+    const cookies = await signIn(LAYLA);
+    const { body } = await me(only(cookies, 'sn_refresh')).expect(401);
+    expect(body.error.code).toBe('unauthenticated');
+  });
+
+  test('does not accept an access token that is expired or signed by somebody else', async () => {
+    const sid = sessionIdOf(await signIn(LAYLA));
+    const expired = jwt.sign({ sid }, process.env.JWT_SECRET, { expiresIn: -1 });
+    const forged = jwt.sign({ sid }, 'a-secret-the-server-does-not-have-at-all');
+    for (const token of [expired, forged, 'nonsense']) {
+      expect((await me(`sn_access=${token}`).expect(200)).body.data).toBeNull();
+    }
+  });
+
+  test('gets new tokens with a refresh', async () => {
+    const first = await signIn(LAYLA);
+    const second = cookiesOf(await refresh(first).expect(200));
+    expect(only(second, 'sn_refresh')).not.toBe(only(first, 'sn_refresh'));
+    await me(second).expect(200);
+    await refresh(second).expect(200);
+  });
+
+  test('lets a second tab use the replaced refresh token for a moment', async () => {
+    const first = await signIn(LAYLA);
+    const second = cookiesOf(await refresh(first).expect(200));
+    const late = cookiesOf(await refresh(first).expect(200));
+    expect(only(late, 'sn_refresh')).toBeUndefined();
+    expect((await me(late).expect(200)).body.data.id).toBe('layla-haddad');
+    await refresh(second).expect(200);
+  });
+
+  test('ends when an old refresh token comes back later', async () => {
+    const first = await signIn(LAYLA);
+    const second = cookiesOf(await refresh(first).expect(200));
+    await Session.updateOne(
+      { _id: sessionIdOf(first) },
+      { rotatedAt: new Date(Date.now() - 31_000) },
+    );
+
+    const copied = await refresh(first).expect(401);
+    expect(
+      copied.get('Set-Cookie').every((cookie) => cookie.includes('Expires=Thu, 01 Jan 1970')),
+    ).toBe(true);
+    await refresh(second).expect(401);
+    expect((await me(only(second, 'sn_access')).expect(200)).body.data).toBeNull();
+  });
+
+  test('ends after seven days without use', async () => {
+    const cookies = await signIn(LAYLA);
+    const session = await Session.findById(sessionIdOf(cookies));
+    expect((session.expiresAt - Date.now()) / 86_400_000).toBeCloseTo(7, 1);
+    await Session.updateOne({ _id: session.id }, { expiresAt: new Date(Date.now() - 1000) });
+    await refresh(cookies).expect(401);
+  });
+
+  test('ends on the server at sign-out, not only in the browser', async () => {
+    const cookies = await signIn(LAYLA);
+    await api.post('/api/auth/logout').set('Cookie', cookies).expect(200);
+    await refresh(cookies).expect(401);
+    expect((await me(only(cookies, 'sn_access')).expect(200)).body.data).toBeNull();
+  });
+
+  test('is refused to a guest who sends no token or a broken one', async () => {
+    await api.post('/api/auth/refresh').expect(401);
+    await refresh('sn_refresh=j:{"a":1}').expect(401);
+    await api.post('/api/auth/logout').expect(200);
   });
 });

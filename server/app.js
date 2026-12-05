@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import cookieParser from 'cookie-parser';
 import express from 'express';
+import { authContext } from './lib/auth-context.js';
 import { errorHandler, notFound } from './lib/errors.js';
 
 const MODULES = new URL('./modules/', import.meta.url);
@@ -10,6 +11,7 @@ export async function createApp() {
   const app = express();
 
   app.use(cookieParser());
+  app.use(authContext);
   app.use(express.json());
 
   for (const name of readdirSync(MODULES)) {

@@ -31,6 +31,24 @@ export const User = mongoose.model(
   ),
 );
 
+export const Session = mongoose.model(
+  'Session',
+  new Schema(
+    {
+      _id: id,
+      userId: { type: String, required: true, index: true },
+      tokenHash: { type: String, required: true },
+      // The token this one replaced, still accepted for a moment so two open tabs can refresh together.
+      previousHash: String,
+      rotatedAt: Date,
+      expiresAt: { type: Date, required: true, expires: 0 },
+      revokedAt: Date,
+      userAgent: String,
+    },
+    { versionKey: false },
+  ),
+);
+
 export const EmailToken = mongoose.model(
   'EmailToken',
   new Schema(
@@ -87,6 +105,7 @@ export const rules = {
   confirmPassword: Joi.valid(Joi.ref('password')).messages({
     'any.only': 'The two passwords do not match.',
   }),
+  currentPassword: Joi.string().messages({ 'string.empty': 'Enter your password.' }),
   timezone: Joi.string().custom(knownTimezone).messages({
     'string.empty': 'Choose a timezone.',
     'any.invalid': 'Choose a timezone from the list.',
@@ -105,6 +124,11 @@ export const registerBody = Joi.object({
   acceptedTerms: Joi.boolean().strict().valid(true).required().messages({
     'any.only': 'Accept the terms to continue.',
   }),
+});
+
+export const loginBody = Joi.object({
+  email: rules.email.required(),
+  password: rules.currentPassword.required(),
 });
 
 export const tokenBody = Joi.object({ token: token.required() });

@@ -16,8 +16,11 @@ export const config = {
   production,
   port: Number(env.PORT || 4000),
   mongoUrl: required('MONGO_URL'),
+  jwtSecret: required('JWT_SECRET'),
   clientOrigin: required('CLIENT_ORIGIN'),
   // Without it, development prints mail in the console. Production has to send it.
   smtpUrl: production ? required('SMTP_URL') : env.SMTP_URL,
   mailFrom: env.MAIL_FROM || 'SpaceNova <no-reply@spacenova.example>',
 };
+
+if (config.jwtSecret.length < 32) throw new Error('JWT_SECRET needs at least 32 characters.');
