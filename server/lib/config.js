@@ -21,6 +21,10 @@ export const config = {
   // Without it, development prints mail in the console. Production has to send it.
   smtpUrl: production ? required('SMTP_URL') : env.SMTP_URL,
   mailFrom: env.MAIL_FROM || 'SpaceNova <no-reply@spacenova.example>',
+  devAuth: env.DEV_AUTH === 'true',
 };
 
 if (config.jwtSecret.length < 32) throw new Error('JWT_SECRET needs at least 32 characters.');
+if (production && config.devAuth) {
+  throw new Error('DEV_AUTH lets anybody sign in as anybody. It cannot be on in production.');
+}
