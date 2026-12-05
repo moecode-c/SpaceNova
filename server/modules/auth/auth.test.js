@@ -167,6 +167,13 @@ describe('sign-in', () => {
       'invalid_credentials',
     );
   });
+
+  test('allows ten attempts a minute from one address', async () => {
+    const attempt = () => login('nobody@example.org', 'x');
+    for (let i = 0; i < 10; i += 1) await attempt().expect(401);
+    const { body } = await attempt().expect(429);
+    expect(body.error.code).toBe('rate_limited');
+  });
 });
 
 describe('the session', () => {

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { send } from '../../lib/envelope.js';
 import { ApiError } from '../../lib/errors.js';
+import { authLimiter } from '../../lib/rate-limit.js';
 import { validate } from '../../lib/validate.js';
 import { emailBody, loginBody, registerBody, resetBody, tokenBody } from './schema.js';
 import * as service from './service.js';
@@ -26,38 +27,38 @@ export function clearSession(res) {
 /** The refresh cookie as text. cookie-parser turns a value that starts with "j:" into an object. */
 const refreshCookie = (req) => String(req.cookies.sn_refresh ?? '');
 
-router.post('/auth/register', validate(registerBody), async (req, res) => {
+router.post('/auth/register', authLimiter, validate(registerBody), async (req, res) => {
   res.status(201);
   send(res, await service.register(req.input));
 });
 
-router.post('/auth/verify-email', validate(tokenBody), async (req, res) => {
+router.post('/auth/verify-email', authLimiter, validate(tokenBody), async (req, res) => {
   await service.verifyEmail(req.input.token);
   send(res, { verified: true });
 });
 
-router.post('/auth/resend-verification', validate(emailBody), (req, res) => {
+router.post('/auth/resend-verification', authLimiter, validate(emailBody), (req, res) => {
   service.resendVerification(req.input.email);
   send(res, { sent: true });
 });
 
-router.post('/auth/forgot-password', validate(emailBody), (req, res) => {
+router.post('/auth/forgot-password', authLimiter, validate(emailBody), (req, res) => {
   service.requestPasswordReset(req.input.email);
   send(res, { sent: true });
 });
 
-router.post('/auth/reset-password', validate(resetBody), async (req, res) => {
+router.post('/auth/reset-password', authLimiter, validate(resetBody), async (req, res) => {
   await service.resetPassword(req.input);
   send(res, { reset: true });
 });
 
-router.post('/auth/login', validate(loginBody), async (req, res) => {
+router.post('/auth/login', authLimiter, validate(loginBody), async (req, res) => {
   const { user, ...tokens } = await service.login(req.input, req.get('User-Agent'));
   setSession(res, tokens);
   send(res, user);
 });
 
-router.post('/auth/refresh', async (req, res) => {
+router.post('/auth/refresh', authLimiter, async (req, res) => {
   const tokens = await service.refresh(refreshCookie(req));
   if (!tokens) {
     clearSession(res);

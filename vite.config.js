@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 
+const THIS_MACHINE = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -9,12 +11,15 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // This machine only, because the project folder now holds a .env with secrets.
+  // For a phone on a network you trust: npm run dev -- --host
   server: {
     port: 5173,
-    host: true,
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:4000',
+        // In development the API believes the X-Dev-User header, so with --host it stays local too.
+        bypass: ({ socket }) => (THIS_MACHINE.includes(socket.remoteAddress) ? undefined : false),
       },
     },
   },
