@@ -6,7 +6,7 @@ import { Field, FormError, Input } from '../../components/ui/form.jsx';
 import { Banner } from '../../components/ui/feedback.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAction } from '../../hooks/useApi.js';
-import { DEMO_ACCOUNTS } from '../../api/auth.js';
+import { DEMO_ACCOUNTS, demoSignIn, live } from '../../api/index.js';
 import { ROLES } from '../../mock/people.js';
 
 export default function Login() {
@@ -20,6 +20,9 @@ export default function Login() {
 
   const action = useAction((payload) => login(payload), {
     onSuccess: () => navigate(from, { replace: true }),
+  });
+  const demo = useAction((role) => loginAs(role), {
+    onSuccess: () => navigate('/app', { replace: true }),
   });
 
   const submit = (e) => {
@@ -38,6 +41,11 @@ export default function Login() {
 
       <form onSubmit={submit} className="space-y-4" noValidate>
         {action.error && action.error.code !== 'validation' && <FormError error={action.error} />}
+        {action.error?.code === 'unverified' && (
+          <Link to="/verify-email" state={{ email }} className="link block text-2xs">
+            Confirm your address or get a new link
+          </Link>
+        )}
 
         <Field label="Email address" htmlFor="email" error={action.fieldErrors?.email} required>
           <Input
@@ -87,30 +95,31 @@ export default function Login() {
         </Link>
       </p>
 
-      {/* Phase 1 affordance. There is no back end to authenticate against, so
-          each of the five user classes is reachable directly for review. */}
-      <div className="space-y-3 border-t border-line pt-5">
-        <Banner tone="info" title="Reviewing this build" compact>
-          No back end is connected, so any password of eight characters is accepted for a seeded
-          address. Use a button below to enter as a particular role.
-        </Banner>
-        <div className="grid grid-cols-2 gap-2">
-          {Object.keys(DEMO_ACCOUNTS).map((role) => (
-            <Button
-              key={role}
-              size="sm"
-              variant="outline"
-              iconRight={ArrowRight}
-              onClick={async () => {
-                await loginAs(role);
-                navigate('/app', { replace: true });
-              }}
-            >
-              {ROLES[role].label}
-            </Button>
-          ))}
+      {/* For reviewing the build: each user class is reachable directly. */}
+      {demoSignIn && (
+        <div className="space-y-3 border-t border-line pt-5">
+          <Banner tone="info" title="Reviewing this build" compact>
+            {live.auth
+              ? 'These buttons sign in to the seeded accounts. They exist only on a development server.'
+              : 'No back end is connected, so any password of eight characters is accepted for a seeded address. Use a button below to enter as a particular role.'}
+          </Banner>
+          {demo.error && <FormError error={demo.error} />}
+          <div className="grid grid-cols-2 gap-2">
+            {Object.keys(DEMO_ACCOUNTS).map((role) => (
+              <Button
+                key={role}
+                size="sm"
+                variant="outline"
+                iconRight={ArrowRight}
+                disabled={demo.pending}
+                onClick={() => demo.run(role)}
+              >
+                {ROLES[role].label}
+              </Button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { SourceTag } from '../../components/data/source.jsx';
 import { EclipseBadge, OrbitBadge } from '../../components/data/badges.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { useTracking } from '../../hooks/useTracking.js';
-import { tracking, launches as launchesApi, spaceWeather as weatherApi } from '../../api/index.js';
+import { live, tracking, launches as launchesApi, spaceWeather as weatherApi } from '../../api/index.js';
 import { ROLES } from '../../mock/people.js';
 import { km, kms, num, duration, dateShort, timeShort, percent } from '../../lib/format.js';
 
@@ -486,7 +486,7 @@ export default function Landing() {
             </Link>
           </div>
           <p className="text-2xs uppercase tracking-micro text-ink-faint">
-            {duration(60)} to set up &middot; no back end connected in this build
+            {duration(60)} to set up{!live.auth && <> &middot; no back end connected in this build</>}
           </p>
         </div>
       </section>

@@ -8,34 +8,35 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
+  // Set when the session could not be checked. That person may well be signed in.
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    let cancelled = false;
+  const accept = useCallback(({ data }) => {
+    setUser(data);
+    setError(null);
+    return data;
+  }, []);
+
+  const resume = useCallback(() => {
+    setReady(false);
     auth
       .current()
-      .then(({ data }) => {
-        if (!cancelled) setUser(data);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setReady(true);
-      });
-    return () => {
-      cancelled = true;
-    };
+      .then(accept)
+      .catch(setError)
+      .finally(() => setReady(true));
+  }, [accept]);
+
+  useEffect(resume, [resume]);
+
+  // Sent by src/api/request.js when the server has ended the session.
+  useEffect(() => {
+    const signedOut = () => setUser(null);
+    window.addEventListener('spacenova:signed-out', signedOut);
+    return () => window.removeEventListener('spacenova:signed-out', signedOut);
   }, []);
 
-  const login = useCallback(async (credentials) => {
-    const { data } = await auth.login(credentials);
-    setUser(data);
-    return data;
-  }, []);
-
-  const loginAs = useCallback(async (role) => {
-    const { data } = await auth.loginAs(role);
-    setUser(data);
-    return data;
-  }, []);
+  const login = useCallback(async (credentials) => accept(await auth.login(credentials)), [accept]);
+  const loginAs = useCallback(async (role) => accept(await auth.loginAs(role)), [accept]);
 
   const logout = useCallback(async () => {
     await auth.logout();
@@ -48,6 +49,8 @@ export function AuthProvider({ children }) {
     return {
       user,
       ready,
+      error,
+      resume,
       role,
       roleLabel: ROLES[role]?.label ?? 'Guest',
       isGuest: !user,
@@ -58,7 +61,7 @@ export function AuthProvider({ children }) {
       logout,
       setUser,
     };
-  }, [user, ready, login, loginAs, logout]);
+  }, [user, ready, error, resume, login, loginAs, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

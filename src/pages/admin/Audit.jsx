@@ -4,11 +4,11 @@ import { Grid, PageHeader, Panel, PanelBody, PanelFooter, StatTile } from '../..
 import { DataTable, FilterChips, Pagination, Toolbar } from '../../components/ui/table.jsx';
 import { SearchInput } from '../../components/ui/form.jsx';
 import { Avatar, Badge, Tag } from '../../components/ui/primitives.jsx';
-import { EmptyState, InlineNote } from '../../components/ui/feedback.jsx';
+import { EmptyState, ErrorState, InlineNote } from '../../components/ui/feedback.jsx';
 import { SourceTag } from '../../components/data/source.jsx';
 import { useApi, useDebounced } from '../../hooks/useApi.js';
 import { admin } from '../../api/index.js';
-import { age, dateTime, num } from '../../lib/format.js';
+import { age, num, utcStamp } from '../../lib/format.js';
 
 export default function Audit() {
   const [query, setQuery] = useState('');
@@ -73,7 +73,7 @@ export default function Audit() {
           />
           <FilterChips
             label="Action"
-            options={actions.slice(0, 8).map((a) => ({ value: a, label: a }))}
+            options={actions.map((a) => ({ value: a, label: a }))}
             selected={action}
             onToggle={(value) => {
               setPage(1);
@@ -90,7 +90,7 @@ export default function Audit() {
               header: 'When (UTC)',
               render: (r) => (
                 <div>
-                  <p className="tnum font-mono text-ink">{dateTime(r.at, true)}</p>
+                  <p className="tnum font-mono text-ink">{utcStamp(r.at)}</p>
                   <p className="text-2xs text-ink-faint">{age(r.at)}</p>
                 </div>
               ),
@@ -139,21 +139,30 @@ export default function Audit() {
                 </Badge>
               ),
             },
-            {
-              key: 'ip',
-              header: 'Source',
-              mono: true,
-              hideBelow: 'xl',
-              render: (r) => <span className="text-ink-faint">{r.ip}</span>,
-            },
+            // Only the fixtures have an address. The server does not store one (SRS C.3).
+            ...(rows.some((r) => r.ip)
+              ? [
+                  {
+                    key: 'ip',
+                    header: 'Source',
+                    mono: true,
+                    hideBelow: 'xl',
+                    render: (r) => <span className="text-ink-faint">{r.ip}</span>,
+                  },
+                ]
+              : []),
           ]}
           rows={rows}
           empty={
-            <EmptyState
-              icon={ScrollText}
-              title="No entries match"
-              description="Clear the filters or widen the search."
-            />
+            log.error ? (
+              <ErrorState error={log.error} onRetry={log.reload} />
+            ) : (
+              <EmptyState
+                icon={ScrollText}
+                title="No entries match"
+                description="Clear the filters or widen the search."
+              />
+            )
           }
         />
         <Pagination

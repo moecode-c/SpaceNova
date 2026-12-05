@@ -16,16 +16,22 @@ import { Banner } from '../ui/feedback.jsx';
 
 const KIND_ICON = {
   computed: Cpu,
+  estimated: Cpu,
   fixture: FlaskConical,
+  provider: Radio,
   feed: Radio,
   session: Database,
+  user: Database,
 };
 
 const KIND_LABEL = {
   computed: 'Computed',
+  estimated: 'Estimate',
   fixture: 'Fixture',
+  provider: 'Provider',
   feed: 'Feed',
   session: 'Session',
+  user: 'Records',
 };
 
 export function SourceTag({ meta, className, showStamp = false, compact = false }) {

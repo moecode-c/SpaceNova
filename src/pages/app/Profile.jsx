@@ -5,10 +5,10 @@ import {
 import { Grid, KeyValue, PageHeader, Panel, PanelBody, PanelFooter, PanelHeader, Section, StatTile } from '../../components/ui/panel.jsx';
 import { Field, FormError, Input, Select, Switch } from '../../components/ui/form.jsx';
 import { Badge, Button, Tag } from '../../components/ui/primitives.jsx';
-import { ConfirmDialog } from '../../components/ui/overlay.jsx';
+import { ConfirmDialog, Modal } from '../../components/ui/overlay.jsx';
 import { Banner, InlineNote, useToast } from '../../components/ui/feedback.jsx';
 import { useAction } from '../../hooks/useApi.js';
-import { auth } from '../../api/index.js';
+import { auth, live } from '../../api/index.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ROLES, ROLE_MATRIX } from '../../mock/people.js';
 import { dateShort } from '../../lib/format.js';
@@ -19,6 +19,66 @@ const TIMEZONES = [
   'Africa/Lagos', 'Australia/Sydney', 'UTC',
 ];
 
+const PASSWORD_FIELDS = [
+  ['currentPassword', 'Current password', 'current-password'],
+  ['password', 'New password', 'new-password'],
+  ['confirmPassword', 'Confirm new password', 'new-password'],
+];
+
+function ChangePassword({ onClose }) {
+  const toast = useToast();
+  const [form, setForm] = useState({ currentPassword: '', password: '', confirmPassword: '' });
+  const action = useAction(() => auth.changePassword(form), {
+    onSuccess: () => {
+      toast.success('Password changed', 'Your other sessions are signed out.');
+      onClose();
+    },
+  });
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Change password"
+      size="sm"
+      footer={
+        <>
+          <Button size="sm" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button size="sm" variant="primary" type="submit" form="changePassword" loading={action.pending}>
+            Change password
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="changePassword"
+        className="space-y-4"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          action.run();
+        }}
+      >
+        {action.error && action.error.code !== 'validation' && <FormError error={action.error} />}
+        {PASSWORD_FIELDS.map(([key, label, autoComplete]) => (
+          <Field key={key} label={label} htmlFor={key} error={action.fieldErrors?.[key]}>
+            <Input
+              id={key}
+              type="password"
+              autoComplete={autoComplete}
+              value={form[key]}
+              onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+              invalid={!!action.fieldErrors?.[key]}
+            />
+          </Field>
+        ))}
+      </form>
+    </Modal>
+  );
+}
+
 export default function Profile() {
   const toast = useToast();
   const { user, role, roleLabel, setUser, logout } = useAuth();
@@ -26,14 +86,27 @@ export default function Profile() {
   const [name, setName] = useState(user?.name ?? '');
   const [institution, setInstitution] = useState(user?.institution ?? '');
   const [timezone, setTimezone] = useState(user?.timezone ?? 'UTC');
+  const [email, setEmail] = useState(user?.email ?? '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
+  const emailChanged = !!user && email.trim().toLowerCase() !== user.email;
   const save = useAction(
-    () => auth.updateProfile({ userId: user.id, patch: { name, institution, timezone } }),
+    () =>
+      auth.updateProfile({
+        userId: user.id,
+        patch: { name, institution, timezone, ...(emailChanged && { email, currentPassword }) },
+      }),
     {
       onSuccess: (updated) => {
         setUser(updated);
-        toast.success('Profile saved');
+        toast.success(
+          'Profile saved',
+          emailChanged && `Open the link sent to ${email} to change to that address.`,
+        );
+        setEmail(updated.email);
+        setCurrentPassword('');
       },
     },
   );
@@ -43,6 +116,7 @@ export default function Profile() {
       await logout();
       window.location.href = '/';
     },
+    onError: (error) => toast.error('Your account was not deleted', error.message),
   });
 
   if (!user) return null;
@@ -79,7 +153,7 @@ export default function Profile() {
           label="Two-factor"
           value={user.twoFactor ? 'Enabled' : 'Not enabled'}
           tone={user.twoFactor ? 'good' : 'warn'}
-          hint="Managed by the back end in Phase 2"
+          hint={live.auth ? 'Not available yet' : 'Managed by the back end in Phase 2'}
           icon={KeyRound}
         />
       </Grid>
@@ -89,18 +163,52 @@ export default function Profile() {
           <PanelHeader title="Your details" icon={UserCog} />
           <PanelBody className="space-y-4">
             {save.error && <FormError error={save.error} />}
-            <Field label="Full name" htmlFor="pName">
+            <Field label="Full name" htmlFor="pName" error={save.fieldErrors?.name}>
               <Input id="pName" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
-            <Field label="Email address" htmlFor="pEmail" hint="Changing this requires confirming the new address.">
-              <Input id="pEmail" value={user.email} disabled />
+            <Field
+              label="Email address"
+              htmlFor="pEmail"
+              hint="Changing this requires confirming the new address."
+              error={save.fieldErrors?.email}
+            >
+              <Input
+                id="pEmail"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={!live.auth}
+              />
             </Field>
-            <Field label="Institution" htmlFor="pInst" hint="Shown on datasets you share with collaborators.">
+            {emailChanged && (
+              <Field
+                label="Current password"
+                htmlFor="pPassword"
+                hint="Needed to change the address."
+                error={save.fieldErrors?.currentPassword}
+              >
+                <Input
+                  id="pPassword"
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                />
+              </Field>
+            )}
+            <Field
+              label="Institution"
+              htmlFor="pInst"
+              hint="Shown on datasets you share with collaborators."
+              error={save.fieldErrors?.institution}
+            >
               <Input id="pInst" value={institution} onChange={(e) => setInstitution(e.target.value)} />
             </Field>
-            <Field label="Timezone" htmlFor="pTz">
+            <Field label="Timezone" htmlFor="pTz" error={save.fieldErrors?.timezone}>
               <Select id="pTz" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
-                {TIMEZONES.map((tz) => (
+                {/* A new account starts with the timezone of its browser, which may not be in the list. */}
+                {[...new Set([user.timezone, ...TIMEZONES])].map((tz) => (
                   <option key={tz} value={tz}>
                     {tz}
                   </option>
@@ -146,11 +254,22 @@ export default function Profile() {
             <PanelBody className="space-y-3">
               <Switch
                 checked={user.twoFactor}
-                onChange={() => toast.info('Two-factor is wired up in Phase 2', 'It needs the back end to issue and verify codes.')}
+                onChange={() =>
+                  live.auth
+                    ? toast.info('Two-factor sign-in is not available yet')
+                    : toast.info('Two-factor is wired up in Phase 2', 'It needs the back end to issue and verify codes.')
+                }
                 label="Two-factor authentication"
                 description="An additional code at sign-in, issued by the server."
               />
-              <Button size="sm" variant="outline" icon={KeyRound} onClick={() => toast.info('Password change needs the back end')}>
+              <Button
+                size="sm"
+                variant="outline"
+                icon={KeyRound}
+                onClick={() =>
+                  live.auth ? setPasswordOpen(true) : toast.info('Password change needs the back end')
+                }
+              >
                 Change password
               </Button>
               <InlineNote>
@@ -227,6 +346,8 @@ export default function Profile() {
           </PanelFooter>
         </Panel>
       </Section>
+
+      {passwordOpen && <ChangePassword onClose={() => setPasswordOpen(false)} />}
 
       <ConfirmDialog
         open={deleteOpen}

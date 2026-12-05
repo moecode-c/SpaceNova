@@ -57,6 +57,12 @@ export const live = {
   workspaces: import.meta.env.VITE_API_WORKSPACES === 'http',
 };
 
+/**
+ * Whether the buttons that sign in as a demonstration account are shown. With
+ * real accounts they exist only while developing.
+ */
+export const demoSignIn = import.meta.env.DEV || !live.auth;
+
 const twins = import.meta.glob('./http/*.js', { eager: true, import: 'default' });
 
 /** The fixture module, with its http version laid over it when that is switched on. */

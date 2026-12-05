@@ -1,8 +1,9 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Lock } from 'lucide-react';
+import { demoSignIn } from '../../api/index.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { Button } from '../ui/primitives.jsx';
-import { LoadingState } from '../ui/feedback.jsx';
+import { ErrorState, LoadingState } from '../ui/feedback.jsx';
 import { Panel, PanelBody } from '../ui/panel.jsx';
 import { ROLES } from '../../mock/people.js';
 
@@ -15,10 +16,12 @@ import { ROLES } from '../../mock/people.js';
  * which is the role-upgrade flow in SRS section 2.6.
  */
 export function RequireCapability({ capability, roleNeeded }) {
-  const { ready, user, can, roleLabel } = useAuth();
+  const { ready, error, resume, user, can, roleLabel } = useAuth();
   const location = useLocation();
 
   if (!ready) return <LoadingState label="Checking your session" />;
+
+  if (!user && error) return <ErrorState error={error} onRetry={resume} />;
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
@@ -73,8 +76,9 @@ function NoAccess({ capability, roleNeeded, currentRole }) {
         </div>
 
         <p className="text-2xs leading-relaxed text-ink-faint">
-          Roles are set by an administrator on the account itself. While you are reviewing this
-          build you can switch role from the account menu in the top right.
+          Roles are set by an administrator on the account itself.
+          {demoSignIn &&
+            ' While you are reviewing this build you can switch role from the account menu in the top right.'}
         </p>
       </PanelBody>
     </Panel>

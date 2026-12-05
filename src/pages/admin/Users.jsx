@@ -5,7 +5,7 @@ import { DataTable, FilterChips, Pagination, Toolbar } from '../../components/ui
 import { SearchInput, Select } from '../../components/ui/form.jsx';
 import { Avatar, Badge, Button, Tag } from '../../components/ui/primitives.jsx';
 import { ConfirmDialog } from '../../components/ui/overlay.jsx';
-import { EmptyState, InlineNote, useToast } from '../../components/ui/feedback.jsx';
+import { EmptyState, ErrorState, InlineNote, useToast } from '../../components/ui/feedback.jsx';
 import { SourceTag } from '../../components/data/source.jsx';
 import { StatusBadge } from '../../components/data/badges.jsx';
 import { useApi, useAction, useDebounced } from '../../hooks/useApi.js';
@@ -35,6 +35,7 @@ export default function AdminUsers() {
       users.refetch();
       setSuspending(null);
     },
+    onError: (error) => toast.error('The account was not changed', error.message),
   });
 
   const rows = users.data?.rows ?? [];
@@ -129,11 +130,13 @@ export default function AdminUsers() {
               header: 'Role',
               render: (u) => (
                 <Select
-                  className="h-7 w-32 text-2xs"
+                  className="h-7 min-w-40 text-2xs"
                   value={u.role}
-                  onChange={(e) => {
-                    update.run(u.id, { role: e.target.value });
-                    toast.success('Role changed', `${u.name} is now a ${ROLES[e.target.value].label}.`);
+                  onChange={async (e) => {
+                    const next = e.target.value;
+                    if (await update.run(u.id, { role: next })) {
+                      toast.success('Role changed', `${u.name} is now a ${ROLES[next].label}.`);
+                    }
                   }}
                   aria-label={`Role for ${u.name}`}
                 >
@@ -181,11 +184,15 @@ export default function AdminUsers() {
           ]}
           rows={rows}
           empty={
-            <EmptyState
-              icon={UsersIcon}
-              title="No accounts match"
-              description="Clear the filters or widen the search."
-            />
+            users.error ? (
+              <ErrorState error={users.error} onRetry={users.reload} />
+            ) : (
+              <EmptyState
+                icon={UsersIcon}
+                title="No accounts match"
+                description="Clear the filters or widen the search."
+              />
+            )
           }
         />
         <Pagination

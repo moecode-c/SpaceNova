@@ -1,11 +1,17 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 
 const THIS_MACHINE = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
 
-export default defineConfig({
+export default defineConfig(({ command, mode }) => ({
   plugins: [react()],
+  define: {
+    // What the demo buttons sign in with. A build gets an empty text, so the password never ships.
+    __SEED_PASSWORD__: JSON.stringify(
+      command === 'serve' ? (loadEnv(mode, process.cwd(), 'SEED_').SEED_PASSWORD ?? '') : '',
+    ),
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -38,4 +44,4 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 700,
   },
-});
+}));

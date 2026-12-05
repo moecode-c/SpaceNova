@@ -5,20 +5,25 @@ import { Button } from '../../components/ui/primitives.jsx';
 import { Field, FormError, Input } from '../../components/ui/form.jsx';
 import { Banner, useToast } from '../../components/ui/feedback.jsx';
 import { useAction } from '../../hooks/useApi.js';
-import { auth } from '../../api/index.js';
+import { auth, live } from '../../api/index.js';
 
 export default function VerifyEmail() {
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
-  const email = location.state?.email ?? params.get('email') ?? '';
+  const knownEmail = location.state?.email ?? params.get('email') ?? '';
+  const [email, setEmail] = useState(knownEmail);
 
   const [token, setToken] = useState(params.get('token') ?? '');
   const [verified, setVerified] = useState(false);
 
   const action = useAction((payload) => auth.verifyEmail(payload), {
     onSuccess: () => setVerified(true),
+  });
+  const resend = useAction(() => auth.resendVerification({ email }), {
+    onSuccess: () =>
+      toast.info('Request received', 'If this address is waiting to be confirmed, a new link is on its way.'),
   });
 
   if (verified) {
@@ -50,9 +55,9 @@ export default function VerifyEmail() {
           Confirm your email address
         </h1>
         <p className="text-sm leading-relaxed text-ink-dim">
-          {email ? (
+          {knownEmail ? (
             <>
-              A one-time link has been sent to <span className="text-ink">{email}</span>. It expires
+              A one-time link has been sent to <span className="text-ink">{knownEmail}</span>. It expires
               after a short window and can only be used once.
             </>
           ) : (
@@ -61,10 +66,12 @@ export default function VerifyEmail() {
         </p>
       </header>
 
-      <Banner tone="info" title="No mail is sent in this build" compact>
-        Phase 1 has no mail service connected. Paste any six characters below to complete the step
-        and see the confirmed state.
-      </Banner>
+      {!live.auth && (
+        <Banner tone="info" title="No mail is sent in this build" compact>
+          Phase 1 has no mail service connected. Paste any six characters below to complete the step
+          and see the confirmed state.
+        </Banner>
+      )}
 
       <form
         className="space-y-4"
@@ -78,7 +85,7 @@ export default function VerifyEmail() {
         <Field
           label="Verification code"
           htmlFor="token"
-          hint="In production this is embedded in the link rather than typed."
+          hint="The link in the message fills this in."
         >
           <Input
             id="token"
@@ -92,18 +99,38 @@ export default function VerifyEmail() {
         </Button>
       </form>
 
-      <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={RefreshCw}
-          onClick={() => toast.info('Verification link resent', 'Check the address you registered.')}
-        >
-          Resend the link
-        </Button>
-        <Link to="/login" className="link text-2xs">
-          Back to sign in
-        </Link>
+      <div className="space-y-4 border-t border-line pt-5">
+        {resend.error && resend.error.code !== 'validation' && <FormError error={resend.error} />}
+        {!knownEmail && (
+          <Field
+            label="Need a new link? Enter your email address"
+            htmlFor="email"
+            error={resend.fieldErrors?.email}
+          >
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              invalid={!!resend.fieldErrors?.email}
+            />
+          </Field>
+        )}
+        <div className="flex items-center justify-between gap-3">
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={RefreshCw}
+            loading={resend.pending}
+            onClick={() => resend.run()}
+          >
+            Resend the link
+          </Button>
+          <Link to="/login" className="link text-2xs">
+            Back to sign in
+          </Link>
+        </div>
       </div>
     </div>
   );
