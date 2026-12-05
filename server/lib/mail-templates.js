@@ -42,3 +42,15 @@ export function resetMail({ name, url, hours }) {
     { label: 'Choose a new password', url },
   );
 }
+
+/** Sent by the workspaces module when a Researcher invites a collaborator. */
+export function invitationMail({ inviterName, workspaceName, access, url }) {
+  return message(
+    `${inviterName} invited you to a SpaceNova workspace`,
+    [
+      `${inviterName} invited you to the research workspace "${workspaceName}" with ${access} access.`,
+      'Sign in with this address to open it, or create an account with it first.',
+    ],
+    { label: 'Open SpaceNova', url },
+  );
+}
