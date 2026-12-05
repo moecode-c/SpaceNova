@@ -162,6 +162,12 @@ export function requestPasswordReset(email) {
   inBackground(mailLinkIfFound({ email }, 'reset'));
 }
 
+/** Start a change of address: it takes effect once the link sent to the new address is opened. */
+export async function requestEmailChange(user, newEmail) {
+  if (await User.exists({ email: newEmail })) throw emailTaken();
+  inBackground(mailLink(user, 'verify', newEmail));
+}
+
 /** Set a new password with a mailed link, and sign every session out. */
 export async function resetPassword({ token, password }) {
   const { user } = await spendLink(token, 'reset');
@@ -284,4 +290,11 @@ export async function endSessions(userId, exceptSessionId = null) {
     { userId, revokedAt: null, _id: { $ne: exceptSessionId } },
     { revokedAt: new Date() },
   );
+}
+
+/** Remove everything this module stores about an account. */
+export async function removeAccount(userId) {
+  await Session.deleteMany({ userId });
+  await EmailToken.deleteMany({ userId });
+  await User.deleteOne({ _id: userId });
 }
