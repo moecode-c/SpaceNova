@@ -221,6 +221,27 @@ describe('limits and ownership', () => {
     });
   });
 
+  test('a busy model is reported in plain words', async () => {
+    const busyModel = {
+      name: 'busy',
+      provider: 'test',
+      price: null,
+      step: async () => {
+        throw Object.assign(new Error('Google Gemini answered 503: high demand'), { busy: true });
+      },
+    };
+    useModel(busyModel, fixtureAdapter);
+    const id = await newConversation();
+    const { events } = await ask(OBSERVER, id, 'Hello');
+    expect(events.at(-1)).toMatchObject({
+      type: 'error',
+      data: { message: expect.stringMatching(/busy right now/) },
+    });
+    // The conversation is free again for the next question.
+    const { body } = await as(OBSERVER).get(`/api/assistant/conversations/${id}`).expect(200);
+    expect(body.data.status).toBe('idle');
+  });
+
   test('503 when no model is configured', async () => {
     useModel(null);
     const { status } = await ask(OBSERVER, await newConversation(), 'Hello');

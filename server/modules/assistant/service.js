@@ -89,7 +89,7 @@ export async function get(user, id, now = new Date()) {
     const fixed = await Conversation.findOneAndUpdate(
       { _id: id, status: 'answering' },
       { status: 'idle', history: repairHistory(doc.history), answeringSince: null },
-      { new: true, lean: true },
+      { returnDocument: 'after', lean: true },
     );
     return { data: toConversation(fixed ?? doc), meta: META };
   }
@@ -157,7 +157,7 @@ export async function startAnswer(user, id, now = new Date()) {
       $or: [{ status: 'idle' }, { answeringSince: { $lt: staleBefore } }],
     },
     { status: 'answering', answeringSince: now },
-    { new: true, lean: true },
+    { returnDocument: 'after', lean: true },
   );
   if (!claimed) {
     throw new ApiError('The assistant is still answering the last question.', {

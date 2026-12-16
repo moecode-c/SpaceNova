@@ -225,6 +225,51 @@ describe('an OpenAI-compatible server', () => {
     ).rejects.toThrow('Google Gemini answered 400: API key not valid');
   });
 
+  test('asks again when the server is busy, and says so when it stays busy', async () => {
+    const busy = () =>
+      new Response(JSON.stringify({ error: { message: 'high demand' } }), { status: 503 });
+    const ok = () =>
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: 'Hi.' }, finish_reason: 'stop' }] }),
+        {
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+    const step = (model) =>
+      model.step({ system: 's', tools: [], messages: [{ role: 'user', content: 'q' }] });
+
+    const recovers = fakeServer([busy(), ok()]);
+    const model = openAICompatibleModel({
+      model: 'm',
+      baseUrl: 'https://example.test',
+      fetchImpl: recovers.fetchImpl,
+      retryDelays: [0, 0],
+    });
+    expect((await step(model)).content[0].text).toBe('Hi.');
+    expect(recovers.requests).toHaveLength(2);
+
+    const stays = fakeServer([busy(), busy(), busy()]);
+    const tired = openAICompatibleModel({
+      model: 'm',
+      baseUrl: 'https://example.test',
+      fetchImpl: stays.fetchImpl,
+      retryDelays: [0, 0],
+    });
+    await expect(step(tired)).rejects.toMatchObject({ busy: true, modelStatus: 503 });
+    expect(stays.requests).toHaveLength(3);
+
+    // A wrong key is not retried.
+    const refused = fakeServer([new Response('{"error":{"message":"bad key"}}', { status: 401 })]);
+    const once = openAICompatibleModel({
+      model: 'm',
+      baseUrl: 'https://example.test',
+      fetchImpl: refused.fetchImpl,
+      retryDelays: [0, 0],
+    });
+    await expect(step(once)).rejects.toMatchObject({ busy: false });
+    expect(refused.requests).toHaveLength(1);
+  });
+
   test('runs a whole answer through the tool loop', async () => {
     const { requests, fetchImpl } = fakeServer([
       sse([

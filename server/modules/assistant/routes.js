@@ -8,6 +8,10 @@ import { askBody } from './schema.js';
 import * as service from './service.js';
 
 const router = Router();
+
+/** The provider was rate limited or overloaded (ai/assistant/model.js), Claude's SDK included. */
+const isBusy = (error) =>
+  error?.busy === true || [429, 500, 502, 503, 504, 529].includes(error?.status);
 export default router;
 
 /** Every signed-in role can ask; what each may look up is decided per tool. */
@@ -105,7 +109,11 @@ router.post(
       console.error('[assistant] answer failed', error);
       send('error', {
         message:
-          error instanceof ApiError ? error.message : 'The assistant could not answer. Try again.',
+          error instanceof ApiError
+            ? error.message
+            : isBusy(error)
+              ? 'The AI model is busy right now. Wait a minute and ask again.'
+              : 'The assistant could not answer. Try again.',
       });
     } finally {
       clearInterval(heartbeat);

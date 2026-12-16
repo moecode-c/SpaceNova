@@ -1,4 +1,4 @@
-/* global process, structuredClone, fetch, TextDecoderStream */
+/* global process, structuredClone, fetch, TextDecoderStream, setTimeout */
 import { EFFORT, MAX_TOKENS, MODEL, PRICE_PER_MILLION } from './agent.js';
 
 /*
@@ -311,6 +311,18 @@ export function answerCollector(onText = () => {}) {
   };
 }
 
+/** Statuses that mean "try again shortly": rate limited, overloaded or briefly down. */
+const RETRY_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** An error that says whether the model was busy, so the drawer can say so in plain words. */
+function modelError(message, status) {
+  const error = new Error(message);
+  error.modelStatus = status;
+  error.busy = RETRY_STATUSES.has(status);
+  return error;
+}
+
 /** Any server that speaks the OpenAI Chat Completions API, with streaming and tools. */
 export function openAICompatibleModel({
   provider = 'custom',
@@ -321,13 +333,14 @@ export function openAICompatibleModel({
   effort = null,
   price = null,
   fetchImpl = fetch,
+  retryDelays = [1000, 3000],
 }) {
   return {
     name: model,
     provider,
     price,
     async step({ system, tools, messages, onText = () => {}, signal }) {
-      const response = await fetchImpl(`${baseUrl}/chat/completions`, {
+      const request = {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -343,11 +356,20 @@ export function openAICompatibleModel({
           ...(effort && { reasoning_effort: effort }),
         }),
         signal,
-      });
+      };
+      // A busy or rate-limited server is asked again after a pause, as the Claude SDK does.
+      let response;
+      for (let attempt = 0; ; attempt += 1) {
+        response = await fetchImpl(`${baseUrl}/chat/completions`, request);
+        if (response.ok || !RETRY_STATUSES.has(response.status) || attempt >= retryDelays.length)
+          break;
+        await response.body?.cancel?.().catch(() => {});
+        await sleep(retryDelays[attempt]);
+      }
       if (!response.ok) {
         const body = await response.text().catch(() => '');
         const detail = body.match(/"message"\s*:\s*"([^"]+)"/)?.[1] ?? body.slice(0, 200);
-        throw new Error(`${label} answered ${response.status}: ${detail}`);
+        throw modelError(`${label} answered ${response.status}: ${detail}`, response.status);
       }
 
       const collector = answerCollector(onText);
