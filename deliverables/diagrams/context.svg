@@ -63,36 +63,31 @@
 <path d="M820.0,65.0 L1060.0,65.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
 <path d="M831.0,70.5 L820.0,65.0 L831.0,59.5 Z" fill="#3d4450"/>
 <text x="838.0" y="58.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">element sets</text>
-<rect x="1060.0" y="118.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
-<text x="1175.0" y="146.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">Space-Track.org</text>
-<path d="M820.0,143.0 L1060.0,143.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
-<path d="M831.0,148.5 L820.0,143.0 L831.0,137.5 Z" fill="#3d4450"/>
-<text x="838.0" y="136.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">catalog, element-set history</text>
-<rect x="1060.0" y="196.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
-<text x="1175.0" y="216.8" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">Launch Library 2 (The Space</text>
-<text x="1175.0" y="232.4" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">Devs)</text>
-<path d="M820.0,221.0 L1060.0,221.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
-<path d="M831.0,226.5 L820.0,221.0 L831.0,215.5 Z" fill="#3d4450"/>
-<text x="838.0" y="214.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">launches, pads</text>
-<rect x="1060.0" y="274.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
-<text x="1175.0" y="302.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">NOAA SWPC</text>
-<path d="M820.0,299.0 L1060.0,299.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
-<path d="M831.0,304.5 L820.0,299.0 L831.0,293.5 Z" fill="#3d4450"/>
-<text x="838.0" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">Kp index, solar flux</text>
-<rect x="1060.0" y="352.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
-<text x="1175.0" y="380.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">NASA DONKI</text>
-<path d="M820.0,377.0 L1060.0,377.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
-<path d="M831.0,382.5 L820.0,377.0 L831.0,371.5 Z" fill="#3d4450"/>
-<text x="838.0" y="370.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">space-weather events</text>
-<rect x="1060.0" y="430.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
-<text x="1175.0" y="458.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">Open-Meteo</text>
-<path d="M820.0,455.0 L1060.0,455.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
-<path d="M831.0,460.5 L820.0,455.0 L831.0,449.5 Z" fill="#3d4450"/>
-<text x="838.0" y="448.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">cloud cover at a site</text>
-<rect x="1060.0" y="508.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
-<text x="1175.0" y="536.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">SMTP mail service</text>
-<path d="M820.0,533.0 L1060.0,533.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
-<path d="M1049.0,527.5 L1060.0,533.0 L1049.0,538.5 Z" fill="#3d4450"/>
-<text x="838.0" y="526.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">reset, new-address, invitation mail</text>
+<rect x="1060.0" y="152.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
+<text x="1175.0" y="180.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">Space-Track.org</text>
+<path d="M820.0,177.0 L1060.0,177.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
+<path d="M831.0,182.5 L820.0,177.0 L831.0,171.5 Z" fill="#3d4450"/>
+<text x="838.0" y="170.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">catalog, element-set history</text>
+<rect x="1060.0" y="264.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
+<text x="1175.0" y="284.8" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">Launch Library 2 (The Space</text>
+<text x="1175.0" y="300.4" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">Devs)</text>
+<path d="M820.0,289.0 L1060.0,289.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
+<path d="M831.0,294.5 L820.0,289.0 L831.0,283.5 Z" fill="#3d4450"/>
+<text x="838.0" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">launches, pads</text>
+<rect x="1060.0" y="376.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
+<text x="1175.0" y="404.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">NOAA SWPC</text>
+<path d="M820.0,401.0 L1060.0,401.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
+<path d="M831.0,406.5 L820.0,401.0 L831.0,395.5 Z" fill="#3d4450"/>
+<text x="838.0" y="394.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">Kp index, solar flux</text>
+<rect x="1060.0" y="488.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
+<text x="1175.0" y="516.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">NASA DONKI</text>
+<path d="M820.0,513.0 L1060.0,513.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
+<path d="M831.0,518.5 L820.0,513.0 L831.0,507.5 Z" fill="#3d4450"/>
+<text x="838.0" y="506.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">space-weather events</text>
+<rect x="1060.0" y="600.0" width="230.0" height="50.0" rx="6" fill="#fff8ec" stroke="#3d4450" stroke-width="1.2"/>
+<text x="1175.0" y="628.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#1f2328">Open-Meteo</text>
+<path d="M820.0,625.0 L1060.0,625.0" fill="none" stroke="#3d4450" stroke-width="1.2"/>
+<path d="M831.0,630.5 L820.0,625.0 L831.0,619.5 Z" fill="#3d4450"/>
+<text x="838.0" y="618.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" font-weight="normal" fill="#333">cloud cover at a site</text>
 <text x="660.0" y="760.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#555" font-style="italic">Arrowheads show the direction in which information flows.</text>
 </svg>
